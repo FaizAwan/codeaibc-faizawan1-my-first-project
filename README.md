@@ -1,2 +1,5 @@
-# codeaibc-faizawan1-my-first-project
-My first project by faiz
+# My first project
+
+Built by **faiz** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/faizawan1/my-first-project/
