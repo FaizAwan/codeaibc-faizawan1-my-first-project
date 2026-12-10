@@ -1,330 +1,329 @@
-/* ==========================================================================
+/* ============================================================
    Data layer — mock datasets + localStorage persistence
    Exposes window.SMSData with CRUD helpers used by every page.
-   Replace the mock arrays with real API calls later; keep the same shape.
-   ========================================================================== */
+   Swap the seed() function for real API calls later.
+   ============================================================ */
 (function () {
-  "use strict";
+  'use strict';
 
-  var STORAGE_KEY = "sms.data.v1";
-  var SESSION_KEY = "sms.session.v1";
-  var THEME_KEY = "sms.theme.v1";
+  var STORAGE_KEY = 'sms:data:v1';
+  var SESSION_KEY = 'sms:session:v1';
 
-  /* ------------------------------------------------------------------ */
-  /* Seed data                                                          */
-  /* ------------------------------------------------------------------ */
+  /* ---------- Seed (mock data) ---------- */
   function seed() {
+    var teachers = [
+      { id: 'T-001', name: 'Aisha Rahman',   subject: 'Mathematics', email: 'aisha.rahman@school.edu',   phone: '+1 202 555 0101', status: 'Active',   joined: '2019-08-12' },
+      { id: 'T-002', name: 'Daniel Okafor',  subject: 'Physics',     email: 'daniel.okafor@school.edu',  phone: '+1 202 555 0102', status: 'Active',   joined: '2020-01-06' },
+      { id: 'T-003', name: 'Mei Lin Chen',   subject: 'English',     email: 'meilin.chen@school.edu',    phone: '+1 202 555 0103', status: 'Active',   joined: '2018-09-03' },
+      { id: 'T-004', name: 'Carlos Mendes',  subject: 'History',     email: 'carlos.mendes@school.edu',  phone: '+1 202 555 0104', status: 'On leave', joined: '2021-03-15' },
+      { id: 'T-005', name: 'Priya Nair',     subject: 'Biology',     email: 'priya.nair@school.edu',     phone: '+1 202 555 0105', status: 'Active',   joined: '2017-11-20' },
+      { id: 'T-006', name: 'Jonas Weber',    subject: 'Computer Science', email: 'jonas.weber@school.edu', phone: '+1 202 555 0106', status: 'Active', joined: '2022-08-01' }
+    ];
+
     var classes = [
-      { id: "C-01", name: "Grade 9 — A", teacherId: "T-01", room: "R-101", capacity: 32, schedule: "Mon–Fri · 08:00–13:00" },
-      { id: "C-02", name: "Grade 9 — B", teacherId: "T-02", room: "R-102", capacity: 32, schedule: "Mon–Fri · 08:00–13:00" },
-      { id: "C-03", name: "Grade 10 — A", teacherId: "T-03", room: "R-201", capacity: 30, schedule: "Mon–Fri · 09:00–14:00" },
-      { id: "C-04", name: "Grade 10 — B", teacherId: "T-04", room: "R-202", capacity: 30, schedule: "Mon–Fri · 09:00–14:00" },
-      { id: "C-05", name: "Grade 11 — Science", teacherId: "T-05", room: "Lab-1", capacity: 28, schedule: "Mon–Fri · 10:00–15:00" },
-      { id: "C-06", name: "Grade 12 — Commerce", teacherId: "T-06", room: "R-301", capacity: 28, schedule: "Mon–Fri · 10:00–15:00" }
+      { id: 'C-01', name: 'Grade 6 - A', room: 'R-101', capacity: 32, teacherId: 'T-001', schedule: 'Mon/Wed/Fri 08:00' },
+      { id: 'C-02', name: 'Grade 6 - B', room: 'R-102', capacity: 30, teacherId: 'T-003', schedule: 'Tue/Thu 08:00' },
+      { id: 'C-03', name: 'Grade 7 - A', room: 'R-201', capacity: 34, teacherId: 'T-002', schedule: 'Mon/Wed 09:30' },
+      { id: 'C-04', name: 'Grade 7 - B', room: 'R-202', capacity: 28, teacherId: 'T-005', schedule: 'Tue/Thu 09:30' },
+      { id: 'C-05', name: 'Grade 8 - A', room: 'R-301', capacity: 30, teacherId: 'T-006', schedule: 'Mon/Fri 11:00' },
+      { id: 'C-06', name: 'Grade 8 - B', room: 'R-302', capacity: 26, teacherId: 'T-004', schedule: 'Wed/Fri 11:00' }
     ];
 
     var subjects = [
-      { id: "S-01", name: "Mathematics", code: "MTH", classId: "C-01", teacherId: "T-01", periods: 6 },
-      { id: "S-02", name: "English Language", code: "ENG", classId: "C-01", teacherId: "T-02", periods: 5 },
-      { id: "S-03", name: "Physics", code: "PHY", classId: "C-05", teacherId: "T-05", periods: 4 },
-      { id: "S-04", name: "Chemistry", code: "CHM", classId: "C-05", teacherId: "T-03", periods: 4 },
-      { id: "S-05", name: "Biology", code: "BIO", classId: "C-03", teacherId: "T-04", periods: 4 },
-      { id: "S-06", name: "History", code: "HIS", classId: "C-06", teacherId: "T-06", periods: 3 },
-      { id: "S-07", name: "Computer Science", code: "CSC", classId: "C-05", teacherId: "T-05", periods: 5 },
-      { id: "S-08", name: "Economics", code: "ECO", classId: "C-06", teacherId: "T-06", periods: 4 }
+      { id: 'S-01', name: 'Mathematics',      classId: 'C-01', teacherId: 'T-001', credits: 4 },
+      { id: 'S-02', name: 'English',          classId: 'C-01', teacherId: 'T-003', credits: 4 },
+      { id: 'S-03', name: 'Physics',          classId: 'C-03', teacherId: 'T-002', credits: 3 },
+      { id: 'S-04', name: 'Biology',          classId: 'C-04', teacherId: 'T-005', credits: 3 },
+      { id: 'S-05', name: 'Computer Science', classId: 'C-05', teacherId: 'T-006', credits: 4 },
+      { id: 'S-06', name: 'History',          classId: 'C-06', teacherId: 'T-004', credits: 2 }
     ];
 
-    var teachers = [
-      { id: "T-01", name: "Ayesha Khan", subject: "Mathematics", email: "ayesha.khan@school.edu", phone: "+92 300 111 2233", status: "Active", joined: "2019-08-12" },
-      { id: "T-02", name: "Daniel Okafor", subject: "English Language", email: "daniel.okafor@school.edu", phone: "+92 301 222 3344", status: "Active", joined: "2020-01-20" },
-      { id: "T-03", name: "Priya Raman", subject: "Chemistry", email: "priya.raman@school.edu", phone: "+92 302 333 4455", status: "Active", joined: "2018-09-03" },
-      { id: "T-04", name: "Marco Bianchi", subject: "Biology", email: "marco.bianchi@school.edu", phone: "+92 303 444 5566", status: "On leave", joined: "2021-03-15" },
-      { id: "T-05", name: "Sara Ahmed", subject: "Computer Science", email: "sara.ahmed@school.edu", phone: "+92 304 555 6677", status: "Active", joined: "2017-07-01" },
-      { id: "T-06", name: "James Whitfield", subject: "Economics", email: "james.whitfield@school.edu", phone: "+92 305 666 7788", status: "Inactive", joined: "2016-11-11" }
-    ];
-
-    var firstNames = ["Ali", "Hina", "Omar", "Zara", "Bilal", "Noor", "Hassan", "Fatima", "Usman", "Aisha", "Rehan", "Maryam", "Tariq", "Sana", "Imran", "Layla", "Kashif", "Amna", "Faisal", "Rida", "Junaid", "Iqra", "Salman", "Nadia", "Adnan", "Sadia", "Waqar", "Rabia", "Naveed", "Huma"];
-    var lastNames = ["Raza", "Malik", "Sheikh", "Iqbal", "Chaudhry", "Baig", "Qureshi", "Ansari", "Farooq", "Siddiqui"];
-    var statuses = ["Active", "Active", "Active", "Active", "Inactive", "Graduated"];
-    var classIds = classes.map(function (c) { return c.id; });
-
+    var firstNames = ['Liam','Olivia','Noah','Emma','Ava','Ethan','Sophia','Mason','Isabella','Lucas','Mia','Amir','Zara','Hana','Kofi','Nina','Diego','Sara','Yusuf','Lena','Ravi','Chloe','Adam','Fatima'];
+    var lastNames  = ['Smith','Johnson','Patel','Garcia','Kim','Nguyen','Brown','Ali','Martinez','Silva','Okafor','Haddad','Rossi','Novak','Ibrahim','Chen'];
+    var statuses   = ['Active','Active','Active','Inactive','Suspended'];
     var students = [];
-    for (var i = 0; i < 48; i++) {
-      var fn = firstNames[i % firstNames.length];
-      var ln = lastNames[i % lastNames.length];
+    for (var i = 0; i < 24; i++) {
+      var cls = classes[i % classes.length];
       students.push({
-        id: "STU-" + String(1001 + i),
-        name: fn + " " + ln,
-        classId: classIds[i % classIds.length],
-        guardian: lastNames[(i + 3) % lastNames.length] + " family",
-        email: fn.toLowerCase() + "." + ln.toLowerCase() + "@student.edu",
-        phone: "+92 3" + (10 + (i % 80)) + " " + (1000000 + i * 137),
+        id: 'STU-' + String(1001 + i),
+        name: firstNames[i % firstNames.length] + ' ' + lastNames[i % lastNames.length],
+        email: 'student' + (1001 + i) + '@school.edu',
+        classId: cls.id,
+        guardian: lastNames[(i + 3) % lastNames.length] + ' Family',
+        phone: '+1 202 555 ' + String(2000 + i),
         status: statuses[i % statuses.length],
-        enrolled: "202" + (2 + (i % 3)) + "-0" + (1 + (i % 9)) + "-1" + (i % 9)
-      });
-    }
-
-    var attendance = {};
-    var today = new Date();
-    for (var d = 0; d < 14; d++) {
-      var day = new Date(today.getTime() - d * 86400000);
-      var key = day.toISOString().slice(0, 10);
-      attendance[key] = {};
-      students.forEach(function (s, idx) {
-        var r = (idx + d) % 10;
-        attendance[key][s.id] = r === 0 ? "absent" : r === 1 ? "late" : "present";
+        enrolled: '2023-09-0' + ((i % 9) + 1)
       });
     }
 
     var exams = [
-      { id: "E-01", name: "Mid-Term Mathematics", subjectId: "S-01", classId: "C-01", date: "2025-03-10", total: 100 },
-      { id: "E-02", name: "Mid-Term English", subjectId: "S-02", classId: "C-01", date: "2025-03-12", total: 100 },
-      { id: "E-03", name: "Physics Unit Test", subjectId: "S-03", classId: "C-05", date: "2025-03-15", total: 50 },
-      { id: "E-04", name: "Chemistry Practical", subjectId: "S-04", classId: "C-05", date: "2025-03-18", total: 50 }
+      { id: 'E-01', name: 'Midterm — Mathematics', subjectId: 'S-01', classId: 'C-01', date: '2024-11-12', maxMarks: 100 },
+      { id: 'E-02', name: 'Midterm — English',     subjectId: 'S-02', classId: 'C-01', date: '2024-11-14', maxMarks: 100 },
+      { id: 'E-03', name: 'Unit Test — Physics',   subjectId: 'S-03', classId: 'C-03', date: '2024-11-18', maxMarks: 50  },
+      { id: 'E-04', name: 'Final — Biology',       subjectId: 'S-04', classId: 'C-04', date: '2024-12-02', maxMarks: 100 },
+      { id: 'E-05', name: 'Project — Computer Science', subjectId: 'S-05', classId: 'C-05', date: '2024-12-06', maxMarks: 50 }
     ];
 
-    var results = {};
-    exams.forEach(function (ex) {
-      results[ex.id] = {};
-      students.filter(function (s) { return s.classId === ex.classId; }).forEach(function (s, idx) {
-        results[ex.id][s.id] = Math.min(ex.total, 45 + ((idx * 7) % (ex.total - 40)));
-      });
-    });
+    var results = [
+      { id: 'R-01', examId: 'E-01', studentId: 'STU-1001', marks: 82 },
+      { id: 'R-02', examId: 'E-01', studentId: 'STU-1007', marks: 74 },
+      { id: 'R-03', examId: 'E-02', studentId: 'STU-1001', marks: 91 },
+      { id: 'R-04', examId: 'E-03', studentId: 'STU-1003', marks: 38 }
+    ];
 
-    var fees = students.slice(0, 32).map(function (s, idx) {
-      var amount = 25000 + (idx % 4) * 5000;
-      var paid = idx % 5 === 0 ? 0 : idx % 3 === 0 ? Math.round(amount / 2) : amount;
-      var status = paid === 0 ? "Overdue" : paid < amount ? "Partial" : "Paid";
-      return {
-        id: "F-" + String(2001 + idx),
-        studentId: s.id,
-        term: "Term 2 · 2025",
-        amount: amount,
-        paid: paid,
-        dueDate: "2025-03-31",
-        status: status
-      };
+    var fees = students.slice(0, 18).map(function (s, idx) {
+      var amount = 1200;
+      var paid = [1200, 900, 0, 600, 1200][idx % 5];
+      var due = '2024-12-' + String((idx % 20) + 1).padStart(2, '0');
+      var status = paid >= amount ? 'Paid' : (paid > 0 ? 'Partial' : 'Overdue');
+      return { id: 'F-' + String(2001 + idx), studentId: s.id, amount: amount, paid: paid, dueDate: due, status: status };
     });
 
     var announcements = [
-      { id: "A-01", title: "Parent–Teacher Meeting", body: "The termly parent–teacher meeting will be held in the main hall. Please confirm attendance with your class teacher.", date: "2025-03-22", audience: "All", pinned: true },
-      { id: "A-02", title: "Science Fair Registration", body: "Registration for the annual science fair is now open for Grades 9–12. Submit project proposals to the science department.", date: "2025-03-28", audience: "Students", pinned: false },
-      { id: "A-03", title: "Staff Development Day", body: "All teaching staff are required to attend the curriculum planning workshop. Classes will end at 12:00.", date: "2025-04-04", audience: "Teachers", pinned: false },
-      { id: "A-04", title: "Term 2 Fee Deadline", body: "Term 2 fees are due by 31 March. Payments can be made at the accounts office or via bank transfer.", date: "2025-03-31", audience: "Parents", pinned: true }
+      { id: 'A-01', title: 'Parent–Teacher meeting', body: 'The termly parent–teacher meeting takes place on 22 November in the main hall.', date: '2024-11-22', audience: 'Parents', pinned: true },
+      { id: 'A-02', title: 'Sports day', body: 'Annual sports day on 5 December. Students should bring sports kit and water bottles.', date: '2024-12-05', audience: 'All', pinned: false },
+      { id: 'A-03', title: 'Winter break', body: 'School closes for winter break from 20 December and reopens on 6 January.', date: '2024-12-20', audience: 'All', pinned: false },
+      { id: 'A-04', title: 'Science fair entries', body: 'Submit science fair project proposals to the science department by 28 November.', date: '2024-11-28', audience: 'Students', pinned: false }
     ];
 
-    var user = {
-      name: "Ayesha Khan",
-      role: "Administrator",
-      email: "admin@school.edu",
-      phone: "+92 300 111 2233",
-      department: "Administration",
-      joined: "2019-08-12"
-    };
+    var attendance = [];
+    var today = new Date();
+    for (var d = 0; d < 5; d++) {
+      var day = new Date(today.getTime() - d * 86400000);
+      var iso = day.toISOString().slice(0, 10);
+      students.forEach(function (s, k) {
+        var r = (k + d) % 10;
+        attendance.push({
+          id: 'AT-' + iso + '-' + s.id,
+          date: iso,
+          classId: s.classId,
+          studentId: s.id,
+          status: r === 0 ? 'absent' : (r === 3 ? 'late' : 'present')
+        });
+      });
+    }
 
-    var settings = {
-      schoolName: "Northfield International School",
-      address: "12 Campus Road, Lahore",
-      email: "office@northfield.edu",
-      phone: "+92 42 111 222 333",
-      academicYear: "2024–2025",
-      term: "Term 2",
-      theme: "light",
-      notifyEmail: true,
-      notifySms: false,
-      notifyAttendance: true
-    };
+    var timetable = [
+      { id: 'TT-01', day: 'Monday',    period: 1, classId: 'C-01', subjectId: 'S-01' },
+      { id: 'TT-02', day: 'Monday',    period: 2, classId: 'C-01', subjectId: 'S-02' },
+      { id: 'TT-03', day: 'Tuesday',   period: 1, classId: 'C-03', subjectId: 'S-03' },
+      { id: 'TT-04', day: 'Wednesday', period: 1, classId: 'C-04', subjectId: 'S-04' },
+      { id: 'TT-05', day: 'Thursday',  period: 3, classId: 'C-05', subjectId: 'S-05' },
+      { id: 'TT-06', day: 'Friday',    period: 2, classId: 'C-06', subjectId: 'S-06' }
+    ];
 
     return {
       students: students,
       teachers: teachers,
       classes: classes,
       subjects: subjects,
-      attendance: attendance,
       exams: exams,
       results: results,
       fees: fees,
       announcements: announcements,
-      user: user,
-      settings: settings
+      attendance: attendance,
+      timetable: timetable,
+      settings: {
+        schoolName: 'Northbridge Academy',
+        academicYear: '2024 / 2025',
+        term: 'Term 1',
+        theme: 'light',
+        notifyEmail: true,
+        notifySms: false,
+        notifyWeekly: true
+      },
+      user: {
+        name: 'Alex Morgan',
+        role: 'Administrator',
+        email: 'admin@school.edu',
+        phone: '+1 202 555 0199',
+        department: 'Administration'
+      }
     };
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Persistence                                                        */
-  /* ------------------------------------------------------------------ */
-  var state = load();
+  /* ---------- Load / save ---------- */
+  var state = null;
 
   function load() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (e) { /* ignore corrupt storage */ }
-    var fresh = seed();
-    save(fresh);
-    return fresh;
-  }
-
-  function save(next) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next || state)); }
-    catch (e) { /* storage full or blocked — keep in memory */ }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Public API                                                         */
-  /* ------------------------------------------------------------------ */
-  var api = {
-    /* Read */
-    all: function (collection) { return (state[collection] || []).slice(); },
-    get: function (collection, id) {
-      return (state[collection] || []).filter(function (r) { return r.id === id; })[0] || null;
-    },
-    settings: function () { return state.settings; },
-    user: function () { return state.user; },
-    attendanceFor: function (date, classId) {
-      var day = state.attendance[date] || {};
-      var list = state.students.filter(function (s) { return !classId || s.classId === classId; });
-      return list.map(function (s) {
-        return { student: s, status: day[s.id] || "present" };
-      });
-    },
-
-    /* Write */
-    add: function (collection, record) {
-      if (!state[collection]) state[collection] = [];
-      state[collection].unshift(record);
-      save();
-      return record;
-    },
-    update: function (collection, id, patch) {
-      var list = state[collection] || [];
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].id === id) {
-          list[i] = Object.assign({}, list[i], patch);
-          save();
-          return list[i];
-        }
-      }
-      return null;
-    },
-    remove: function (collection, id) {
-      var list = state[collection] || [];
-      state[collection] = list.filter(function (r) { return r.id !== id; });
-      save();
-      return true;
-    },
-    saveAttendance: function (date, classId, entries) {
-      if (!state.attendance[date]) state.attendance[date] = {};
-      entries.forEach(function (e) { state.attendance[date][e.studentId] = e.status; });
-      save();
-    },
-    saveSettings: function (patch) {
-      state.settings = Object.assign({}, state.settings, patch);
-      save();
-      return state.settings;
-    },
-    saveUser: function (patch) {
-      state.user = Object.assign({}, state.user, patch);
-      save();
-      return state.user;
-    },
-    saveResult: function (examId, studentId, marks) {
-      if (!state.results[examId]) state.results[examId] = {};
-      state.results[examId][studentId] = Number(marks) || 0;
-      save();
-    },
-
-    /* Helpers */
-    nextId: function (prefix, collection) {
-      var list = state[collection] || [];
-      var max = 0;
-      list.forEach(function (r) {
-        var n = parseInt(String(r.id).replace(/\D/g, ""), 10);
-        if (!isNaN(n) && n > max) max = n;
-      });
-      return prefix + "-" + String(max + 1).padStart(3, "0");
-    },
-    className: function (id) {
-      var c = api.get("classes", id);
-      return c ? c.name : "—";
-    },
-    teacherName: function (id) {
-      var t = api.get("teachers", id);
-      return t ? t.name : "Unassigned";
-    },
-    studentName: function (id) {
-      var s = api.get("students", id);
-      return s ? s.name : "Unknown";
-    },
-    subjectName: function (id) {
-      var s = api.get("subjects", id);
-      return s ? s.name : "—";
-    },
-    gradeFor: function (pct) {
-      if (pct >= 90) return "A+";
-      if (pct >= 80) return "A";
-      if (pct >= 70) return "B";
-      if (pct >= 60) return "C";
-      if (pct >= 50) return "D";
-      return "F";
-    },
-    attendanceRate: function (date) {
-      var day = state.attendance[date] || {};
-      var ids = Object.keys(day);
-      if (!ids.length) return 0;
-      var present = ids.filter(function (id) { return day[id] === "present" || day[id] === "late"; }).length;
-      return Math.round((present / ids.length) * 100);
-    },
-    reset: function () {
+      if (raw) { state = JSON.parse(raw); }
+    } catch (e) { state = null; }
+    if (!state || typeof state !== 'object') {
       state = seed();
       save();
-      return state;
     }
-  };
+    return state;
+  }
 
-  /* ------------------------------------------------------------------ */
-  /* Session (demo auth)                                                */
-  /* ------------------------------------------------------------------ */
-  api.session = {
-    get: function () {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
-      catch (e) { return null; }
-    },
-    set: function (user, remember) {
-      var payload = JSON.stringify({ email: user.email, name: user.name, at: Date.now() });
-      if (remember) localStorage.setItem(SESSION_KEY, payload);
-      else sessionStorage.setItem(SESSION_KEY, payload);
-    },
-    clear: function () {
-      localStorage.removeItem(SESSION_KEY);
-      sessionStorage.removeItem(SESSION_KEY);
-    },
-    isSignedIn: function () {
-      try {
-        return !!(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY));
-      } catch (e) { return false; }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { /* storage full or disabled — ignore */ }
+  }
+
+  /* ---------- Generic CRUD ---------- */
+  function all(collection) { return (state[collection] || []).slice(); }
+
+  function get(collection, id) {
+    return (state[collection] || []).filter(function (r) { return r.id === id; })[0] || null;
+  }
+
+  function add(collection, record) {
+    if (!record.id) { record.id = nextId(collection); }
+    state[collection].unshift(record);
+    save();
+    return record;
+  }
+
+  function update(collection, id, patch) {
+    var list = state[collection] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) {
+        Object.keys(patch).forEach(function (k) { list[i][k] = patch[k]; });
+        save();
+        return list[i];
+      }
     }
-  };
+    return null;
+  }
 
-  /* ------------------------------------------------------------------ */
-  /* Theme                                                              */
-  /* ------------------------------------------------------------------ */
-  api.theme = {
-    get: function () {
-      try { return localStorage.getItem(THEME_KEY) || (state.settings && state.settings.theme) || "light"; }
-      catch (e) { return "light"; }
-    },
-    set: function (value) {
-      try { localStorage.setItem(THEME_KEY, value); } catch (e) { /* ignore */ }
-      document.documentElement.setAttribute("data-theme", value);
-      if (state.settings) { state.settings.theme = value; save(); }
-    },
-    toggle: function () {
-      var next = api.theme.get() === "dark" ? "light" : "dark";
-      api.theme.set(next);
-      return next;
+  function remove(collection, id) {
+    var list = state[collection] || [];
+    var before = list.length;
+    state[collection] = list.filter(function (r) { return r.id !== id; });
+    save();
+    return state[collection].length < before;
+  }
+
+  function nextId(collection) {
+    var prefix = { students: 'STU-', teachers: 'T-', classes: 'C-', subjects: 'S-', exams: 'E-', results: 'R-', fees: 'F-', announcements: 'A-', attendance: 'AT-', timetable: 'TT-' }[collection] || 'ID-';
+    var max = 1000;
+    (state[collection] || []).forEach(function (r) {
+      var n = parseInt(String(r.id).replace(/\D/g, ''), 10);
+      if (!isNaN(n) && n > max) { max = n; }
+    });
+    return prefix + (max + 1);
+  }
+
+  /* ---------- Specialised writers ---------- */
+  function saveAttendance(date, classId, entries) {
+    state.attendance = (state.attendance || []).filter(function (a) {
+      return !(a.date === date && a.classId === classId);
+    });
+    entries.forEach(function (e) {
+      state.attendance.push({
+        id: 'AT-' + date + '-' + e.studentId,
+        date: date, classId: classId, studentId: e.studentId, status: e.status
+      });
+    });
+    save();
+  }
+
+  function attendanceFor(date, classId) {
+    return (state.attendance || []).filter(function (a) {
+      return a.date === date && (!classId || a.classId === classId);
+    });
+  }
+
+  function saveResult(examId, studentId, marks) {
+    var existing = (state.results || []).filter(function (r) {
+      return r.examId === examId && r.studentId === studentId;
+    })[0];
+    if (existing) {
+      existing.marks = marks;
+    } else {
+      state.results.push({ id: nextId('results'), examId: examId, studentId: studentId, marks: marks });
     }
-  };
+    save();
+  }
 
-  window.SMSData = api;
+  function saveSettings(patch) {
+    Object.keys(patch).forEach(function (k) { state.settings[k] = patch[k]; });
+    save();
+  }
+
+  function saveUser(patch) {
+    Object.keys(patch).forEach(function (k) { state.user[k] = patch[k]; });
+    save();
+  }
+
+  /* ---------- Lookups ---------- */
+  function className(id) { var c = get('classes', id); return c ? c.name : '—'; }
+  function teacherName(id) { var t = get('teachers', id); return t ? t.name : '—'; }
+  function studentName(id) { var s = get('students', id); return s ? s.name : '—'; }
+  function subjectName(id) { var s = get('subjects', id); return s ? s.name : '—'; }
+
+  function gradeFor(pct) {
+    if (pct >= 90) return 'A+';
+    if (pct >= 80) return 'A';
+    if (pct >= 70) return 'B';
+    if (pct >= 60) return 'C';
+    if (pct >= 50) return 'D';
+    return 'F';
+  }
+
+  function attendanceRate() {
+    var list = state.attendance || [];
+    if (!list.length) { return 0; }
+    var present = list.filter(function (a) { return a.status === 'present'; }).length;
+    var late = list.filter(function (a) { return a.status === 'late'; }).length;
+    return Math.round(((present + late * 0.5) / list.length) * 100);
+  }
+
+  /* ---------- Reset ---------- */
+  function reset() {
+    state = seed();
+    save();
+    return state;
+  }
+
+  /* ---------- Session ---------- */
+  function isSignedIn() {
+    try { return !!localStorage.getItem(SESSION_KEY); }
+    catch (e) { return false; }
+  }
+  function signIn(email, remember) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ email: email, at: Date.now(), remember: !!remember })); }
+    catch (e) {}
+  }
+  function signOut() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  /* ---------- Theme ---------- */
+  function toggle(theme) {
+    state.settings.theme = theme;
+    save();
+    return theme;
+  }
+
+  /* ---------- Public API ---------- */
+  load();
+
+  window.SMSData = {
+    all: all,
+    get: get,
+    add: add,
+    update: update,
+    remove: remove,
+    settings: function () { return state.settings; },
+    user: function () { return state.user; },
+    saveSettings: saveSettings,
+    saveUser: saveUser,
+    saveAttendance: saveAttendance,
+    attendanceFor: attendanceFor,
+    saveResult: saveResult,
+    className: className,
+    teacherName: teacherName,
+    studentName: studentName,
+    subjectName: subjectName,
+    gradeFor: gradeFor,
+    attendanceRate: attendanceRate,
+    reset: reset,
+    isSignedIn: isSignedIn,
+    signIn: signIn,
+    signOut: signOut,
+    toggle: toggle
+  };
 })();
