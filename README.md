@@ -1,4 +1,4 @@
-# My first project
+# school-management-system
 
 Built by **faiz** with CodeAIBC Studio.
 
